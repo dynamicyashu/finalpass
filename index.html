@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7fb">
+<title>Bus Pass</title>
+<style>
+:root{--ink:#22212a;--muted:#777783;--purple:#5420d8;--green:#26b34a;--paper:#fff;--page:#f5f5fa}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Roboto,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+body{background:var(--page)}
+.blank-page{height:100svh;min-height:100vh;background:#fff}.app{width:min(100%,520px);height:100svh;min-height:100vh;margin:0 auto;padding:0 12px 12px;background:linear-gradient(180deg,#fafaff 0%,#f1f1f8 100%);position:relative;overflow:hidden}
+.topbar{height:58px;display:flex;align-items:center;gap:18px;padding:0 8px}
+.back{border:0;background:transparent;font-size:28px;font-weight:300;line-height:1;color:#252530;padding:0;cursor:pointer;width:26px}
+.heading{font-size:20px;font-weight:600;letter-spacing:.1px;flex:1}
+.register{border:0;border-radius:24px;padding:8px 13px;background:#eee8ff;color:var(--purple);font-weight:650;font-size:13px;display:flex;align-items:center;gap:7px;cursor:pointer}
+.register svg{width:16px;height:16px;fill:currentColor}
+.ticket{margin:2px 0 0;background:rgba(255,255,255,.88);border-radius:22px 22px 5px 5px;position:relative;isolation:isolate;box-shadow:0 8px 26px rgba(45,37,90,.035);overflow:hidden}
+.ticket:before{content:"";position:absolute;z-index:0;pointer-events:none;inset:120px 5% 65px;background:url("bus-watermark.png") center center/ min(88%, 390px) auto no-repeat;opacity:.105}
+.ticket>*{position:relative;z-index:1}
+.profile{text-align:center;padding:14px 14px 8px}
+.avatar{width:78px;height:78px;border-radius:50%;object-fit:cover;object-position:center 27%;display:block;margin:0 auto 6px;background:#e8e8ef}
+.name{font-size:19px;font-weight:650;line-height:1.2;margin:0 0 6px}
+.identity{display:flex;justify-content:center;align-items:center;gap:11px;font-size:14px;color:#373641}
+.status{background:var(--green);color:#fff;border-radius:18px;padding:6px 12px;font-weight:650;font-size:13px}
+.dash{height:1px;border-top:2px dashed #a9a9b2;margin:0;position:relative}
+.dash:before,.dash:after{content:"";position:absolute;top:-9px;width:19px;height:19px;border-radius:50%;background:#f0f0f7}
+.dash:before{left:-10px}.dash:after{right:-10px}
+.details{padding:15px 22px 15px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.field{min-width:0}
+.label{font-size:15px;color:var(--muted);font-weight:500;margin-bottom:2px;line-height:1.2}
+.value{font-size:15px;line-height:1.32;font-weight:500;overflow-wrap:anywhere}
+.field+.field{}
+.full{margin-top:12px}
+.full .value{line-height:1.35}
+.footer{padding:10px 10px 13px;text-align:center}
+.date{font-size:16px;color:#55545e;margin-bottom:4px}
+.clock{font-size:24px;font-weight:750;color:var(--purple);letter-spacing:.1px;font-variant-numeric:tabular-nums}
+.zigzag{height:11px;background:linear-gradient(135deg,transparent 7px,#fff 0) 0 0/14px 14px,linear-gradient(225deg,transparent 7px,#fff 0) 0 0/14px 14px;opacity:.9}
+.modal-backdrop{position:fixed;inset:0;background:#17132366;display:none;align-items:center;justify-content:center;padding:22px;z-index:5}
+.modal-backdrop.open{display:flex}
+.modal{width:min(100%,360px);background:white;border-radius:20px;padding:22px;box-shadow:0 15px 60px #0003}
+.modal h2{margin:0 0 8px;font-size:20px}.modal p{color:#65636d;line-height:1.5;margin:0 0 18px}
+.close{border:0;border-radius:22px;background:var(--purple);color:white;padding:10px 20px;font-weight:650;cursor:pointer}
+@media(min-width:600px){body{padding:0}.app{height:100vh;min-height:100vh;border-radius:0;box-shadow:none}.topbar{height:58px}}
+@media(max-width:370px){.app{padding-left:9px;padding-right:9px}.topbar{gap:14px}.heading{font-size:21px}.register{padding:10px 12px}.profile{padding-top:20px}.details{padding-left:20px;padding-right:20px}.value{font-size:16px}.label{font-size:15px}.name{font-size:20px}}
+</style>
+</head>
+<body>
+<section class="blank-page" aria-label="Blank page"></section>
+<main class="app">
+  <header class="topbar">
+    <button class="back" aria-label="Go back" onclick="history.length>1?history.back():null">‹</button>
+    <div class="heading" id="page-title">Bus Pass</div>
+    <button class="register" id="register-button" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5A2.5 2.5 0 0 0 2.5 6v11A2.5 2.5 0 0 0 5 19.5h.5a2.5 2.5 0 1 0 5 0h3a2.5 2.5 0 1 0 5 0h.5a2.5 2.5 0 0 0 2.5-2.5V8l-3-4.5H5Zm.2 2h12.7L20 9.5H4.5V6a.5.5 0 0 1 .7-.5ZM6 15a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm12 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM4.5 11.5h15v2h-15v-2Z"/></svg>
+      Register
+    </button>
+  </header>
+
+  <section class="ticket" aria-label="Student bus pass">
+    <div class="profile">
+      <img class="avatar" id="student-photo" src="student_aryan.png" alt="Student photograph">
+      <h1 class="name" id="student-name">Patel Tapan Vishalkumar</h1>
+      <div class="identity"><span class="status" id="student-status">Active</span><span id="student-id">26/S/21KC/022</span></div>
+    </div>
+    <div class="dash"></div>
+    <div class="details">
+      <div class="two-col">
+        <div class="field"><div class="label">Semester</div><div class="value" id="semester">4</div></div>
+        <div class="field"><div class="label">Enrollment No.</div><div class="value" id="enrollment">25010101196</div></div>
+      </div>
+      <div class="field full"><div class="label">Department</div><div class="value" id="department">Computer Science &amp; Engineering</div></div>
+      <div class="field full"><div class="label">Shift &amp; Timing</div><div class="value" id="shift">Shift-1 (Morning Shift)(07:45 AM to 01:50 PM)</div></div>
+      <div class="field full"><div class="label">Route</div><div class="value" id="route">Bus No. 67 - (S1) - J-67 - Shift-1 - Jamnagar to University</div></div>
+      <div class="field full"><div class="label">Boarding Point</div><div class="value" id="boarding-point">Jamnagar - ખોડિયાર કોલોની, જામખંભાળિયા રોડ</div></div>
+    </div>
+    <div class="dash"></div>
+    <div class="footer">
+      <div class="date" id="date">01-01-2027</div>
+      <div class="clock" id="clock">01:32:53 PM</div>
+    </div>
+    <div class="zigzag"></div>
+  </section>
+
+  <!-- The supplied bus artwork is used as a subtle watermark behind the pass details. -->
+</main>
+
+<div class="modal-backdrop" id="register-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <h2 id="modal-title">Bus Pass Registration</h2>
+    <p>This pass is currently marked Active. Contact your transport office to make changes or register another pass.</p>
+    <button class="close" id="close-modal" type="button">Close</button>
+  </div>
+</div>
+
+<script>
+/* Pass content is also supplied as editable JSON in pass.json. */
+const passData = {
+  "pageTitle":"Bus Pass",
+  "student":{
+    "name":"Pingalsur Aryan Pravinbhai",
+    "status":"Active",
+    "studentId":"26/S/21KC/022",
+    "semester":"4",
+    "enrollmentNumber":"25010101196",
+    "department":"Computer Science & Engineering",
+    "shift":"Shift-1 (Morning Shift)(07:45 AM to 01:50 PM)",
+    "route":"Bus No. 67 - (S1) - J-67 - Shift-1 - Jamnagar to University",
+    "boardingPoint":"Jamnagar - ખોડિયાર કોલોની, જામખંભાળિયા રોડ"
+  }
+};
+const put=(id,value)=>document.getElementById(id).textContent=value;
+put("page-title",passData.pageTitle);
+put("student-name",passData.student.name);
+put("student-status",passData.student.status);
+put("student-id",passData.student.studentId);
+put("semester",passData.student.semester);
+put("enrollment",passData.student.enrollmentNumber);
+put("department",passData.student.department);
+put("shift",passData.student.shift);
+put("route",passData.student.route);
+put("boarding-point",passData.student.boardingPoint);
+function updateClock(){
+  const now=new Date();
+  const pad=n=>String(n).padStart(2,"0");
+  const h=now.getHours(), hour=h%12||12;
+  put("date",`${pad(now.getDate())}-${pad(now.getMonth()+1)}-${now.getFullYear()}`);
+  put("clock",`${pad(hour)}:${pad(now.getMinutes())}:${pad(now.getSeconds())} ${h>=12?"PM":"AM"}`);
+}
+updateClock();setInterval(updateClock,1000);
+const modal=document.getElementById("register-modal");
+document.getElementById("register-button").addEventListener("click",()=>modal.classList.add("open"));
+document.getElementById("close-modal").addEventListener("click",()=>modal.classList.remove("open"));
+modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")modal.classList.remove("open")});
+</script>
+</body>
+</html>
